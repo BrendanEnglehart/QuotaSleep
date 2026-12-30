@@ -40,6 +40,7 @@ class Qsleep:
     default_timeframe = 86400.0
     default_filename = "sleep.db"
     default_num_digits = "2"
+    default_gradient = .75
 
     def __init__(
         self,
@@ -49,7 +50,8 @@ class Qsleep:
         repo: str = "",
         timeframe: float = 86400.0,
         filename = "sleep.db",
-        num_digits = 2
+        num_digits = 2,
+        gradient = .75
     ):
         # Target -> Target sleep time in seconds, default 5
         # Min -> Minimum sleep time, default 0
@@ -67,25 +69,26 @@ class Qsleep:
         self.default_timeframe = timeframe
         self.default_filename = filename
         self.default_num_digits = num_digits
+        self.default_gradient = gradient
         if repo == "":
             self.default_repo = self.generate_repo_name()
 
     def defined_sleep(self, target, cap, minimum, repo, timeframe, filename):
         """Sleep for some time, this is the processing function"""
-        sleep_time = self.get_sleep_time(repo, timeframe)
+        sleep_time = self.get_sleep_time(repo, timeframe, filename)
         if sleep_time and sleep_time > cap:
             if minimum > 0:
+                self.post_sleep_results(minimum, repo, filename)
                 sleep(minimum)
-                self.post_sleep_results(minimum, repo)
             return
-        if sleep_time and sleep_time + target > cap * 0.75:
+        if sleep_time and sleep_time + target > cap * self.default_gradient:
             value = max(minimum, round(target * ((cap - sleep_time) / (cap )), self.default_num_digits))
             if value > 0:
+                self.post_sleep_results(value, repo, filename)
                 sleep(value)
-                self.post_sleep_results(value, repo)
             return
+        self.post_sleep_results(target, repo, filename)
         sleep(target)
-        self.post_sleep_results(target, repo)
 
     def db(self, db=None):
         """shorthand function to grab database info, interchangeable in case of shared repo"""

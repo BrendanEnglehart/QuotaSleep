@@ -4,3 +4,6 @@ ___pycache___/*
 dist
 *.egg-info
 qsleep/__pycache__/quotesleep.cpython-313.pyc
+example.py
+*.venv*
+.vscode/settings.json
