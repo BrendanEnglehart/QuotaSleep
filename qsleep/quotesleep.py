@@ -38,14 +38,18 @@ class Qsleep:
     default_cap = 500.0
     default_minimum = 0.0
     default_timeframe = 86400.0
+    default_filename = "sleep.db"
+    default_num_digits = "2"
 
     def __init__(
         self,
         target: float = 15.0,
-        cap: float = 500.0,
+        cap: float = 50.0,
         minimum: float = 0.0,
         repo: str = "",
         timeframe: float = 86400.0,
+        filename = "sleep.db",
+        num_digits = 2
     ):
         # Target -> Target sleep time in seconds, default 5
         # Min -> Minimum sleep time, default 0
@@ -61,19 +65,21 @@ class Qsleep:
         self.default_minimum = minimum
         self.default_repo = repo
         self.default_timeframe = timeframe
+        self.default_filename = filename
+        self.default_num_digits = num_digits
         if repo == "":
             self.default_repo = self.generate_repo_name()
 
-    def defined_sleep(self, target, cap, minimum, repo, timeframe):
+    def defined_sleep(self, target, cap, minimum, repo, timeframe, filename):
         """Sleep for some time, this is the processing function"""
         sleep_time = self.get_sleep_time(repo, timeframe)
-        if sleep_time > cap:
+        if sleep_time and sleep_time > cap:
             if minimum > 0:
                 sleep(minimum)
                 self.post_sleep_results(minimum, repo)
             return
-        if sleep_time + target > cap * 0.75:
-            value = max(minimum, target * ((cap - sleep_time) / cap))
+        if sleep_time and sleep_time + target > cap * 0.75:
+            value = max(minimum, round(target * ((cap - sleep_time) / (cap )), self.default_num_digits))
             if value > 0:
                 sleep(value)
                 self.post_sleep_results(value, repo)
@@ -81,36 +87,38 @@ class Qsleep:
         sleep(target)
         self.post_sleep_results(target, repo)
 
-    def db(self, repo=None):
+    def db(self, db=None):
         """shorthand function to grab database info, interchangeable in case of shared repo"""
-        if repo is None:
-            repo = self.default_repo
-        return sqlite3.connect(f"{repo}.db")
+        if db is None:
+            db = self.default_filename
+        return sqlite3.connect(db)
 
-    def post_sleep_results(self, sleep_time:float, repo=None):
+    def post_sleep_results(self, sleep_time:float, repo=None, filename=None):
         """Post results to db"""
-        with self.db(repo) as conn:
+        with self.db(filename) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
-            cursor.execute("""CREATE TABLE IF NOT EXISTS sleep_times (
+            cursor.execute(f"""CREATE TABLE IF NOT EXISTS {repo} (
                 value REAL,
                 date INTEGER DEFAULT (unixepoch()) 
                 );""")
-            cursor.execute("INSERT INTO sleep_times (value) VALUES (?);", (sleep_time, ))
+            cursor.execute(f"INSERT INTO {repo} (value) VALUES (?);", (sleep_time, ))
             conn.commit()
 
-    def get_sleep_time(self, repo=None, timeframe=None):
+    def get_sleep_time(self, repo=None, timeframe=None, filename=None):
         """Return Total Sleep time for timeframe"""
         if timeframe is None:
             timeframe = self.default_timeframe
-        with self.db(repo) as conn:
+        with self.db(filename) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
-            cursor.execute("""CREATE TABLE IF NOT EXISTS sleep_times (
+            cursor.execute(f"""CREATE TABLE IF NOT EXISTS {repo} (
                 value REAL,
                 date INTEGER DEFAULT (unixepoch()) 
                 );""")
-            cursor.execute(f"SELECT COALESCE(sum(value), 0)  as total_value from sleep_times\
+            cursor.execute(f"SELECT * from {repo} sleep_times \
+                    WHERE sleep_times.date > unixepoch('now') - {timeframe};")
+            cursor.execute(f"SELECT COALESCE(sum(value), 0)  as total_value from {repo} sleep_times \
                     WHERE sleep_times.date > unixepoch('now') - {timeframe};")
             for row in cursor.fetchall():
                 return row["total_value"]
@@ -125,6 +133,7 @@ class Qsleep:
                 self.default_minimum,
                 self.default_repo,
                 self.default_timeframe,
+                self.default_filename
             )
         else:
             options = {
@@ -133,6 +142,7 @@ class Qsleep:
                 "minimum": self.default_minimum,
                 "repo": self.default_repo,
                 "timeframe": self.default_timeframe,
+                "filename" : self.default_filename
             }
             for key, value in kwargs.items():
                 if key in options:
