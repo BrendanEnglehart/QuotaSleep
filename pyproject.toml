@@ -1,0 +1,16 @@
+[project]
+name = "quotasleep"
+authors = [  
+  {name = "Brendan Englehart", email = "brendantenglehart@gmail.com"}
+]
+version = "0.1.1"
+description = "A simple Sleep Library to create a quota for sleep functions"
+requires-python = ">=3.9"
+license = "MIT"
+keywords = ["sleep"]
+maintainers = [
+  {name = "Brendan Englehart", email = "brendantenglehart@gmail.com"}
+]
+
+[project.urls]
+Repository = "https://github.com/BrendanEnglehart/QuotaSleep"

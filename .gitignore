@@ -1,2 +1,6 @@
 *.db
 *.pyc
+___pycache___/*
+dist
+*.egg-info
+qsleep/__pycache__/quotesleep.cpython-313.pyc
