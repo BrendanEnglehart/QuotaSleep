@@ -7,14 +7,15 @@ name = "quotasleep"
 authors = [  
   {name = "Brendan Englehart", email = "brendantenglehart@gmail.com"}
 ]
-version = "0.1.1"
+version = "0.1.2"
 description = "A simple Sleep Library to create a quota for sleep functions"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 license = "MIT"
 keywords = ["sleep"]
 maintainers = [
   {name = "Brendan Englehart", email = "brendantenglehart@gmail.com"}
 ]
+readme = "README.md"
 
 [project.urls]
 Repository = "https://github.com/BrendanEnglehart/QuotaSleep"

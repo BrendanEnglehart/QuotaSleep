@@ -21,7 +21,6 @@ The base use case.
 # not 10,000. default is 50.
 # Repo -> Repo where sleep calls are stored, default is just the callstack smushed together.
 # Timeframe -> The length of time to look back in the repo to
-def qsleep(self, target:float, cap:float, min:float, repo:str, timeframe:float):
 ```
 """
 from time import sleep
